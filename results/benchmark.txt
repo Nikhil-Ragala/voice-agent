@@ -1,0 +1,17 @@
+python bench.py --runs 10   (11 Dec 2026, Windows laptop, free-tier Groq and Deepgram)
+
+run 1: TTFAB 1915 ms | endpoint 256, stt 352, llm 970,  server ttfab 1674 | I can see a red circle in the image.
+run 2: TTFAB 2496 ms | endpoint 256, stt 348, llm 1533, server ttfab 2236 | I can see a red circle in the center of the image.
+run 3: TTFAB 1554 ms | endpoint 256, stt 280, llm 686,  server ttfab 1294 | I can see a red circle in the picture, but I'm not sure if there's another object partially visible at the bottom right.
+run 4: TTFAB 1735 ms | endpoint 256, stt 304, llm 767,  server ttfab 1470 | I can see a red circle in the center of the image.
+run 5: TTFAB 2071 ms | endpoint 256, stt 327, llm 1082, server ttfab 1806 | I can see a red circle in the image.
+run 6: TTFAB 1849 ms | endpoint 256, stt 352, llm 870,  server ttfab 1591 | I can see a red circle in the center of the image.
+run 7: TTFAB 1804 ms | endpoint 256, stt 294, llm 821,  server ttfab 1540 | I see a red circle in the center of the image. There are also two partial red circles visible at the bottom left and bottom right corners.
+run 8: TTFAB 1924 ms | endpoint 256, stt 375, llm 962,  server ttfab 1659 | I see a red circle in the center of the image.
+run 9: TTFAB 1666 ms | endpoint 256, stt 299, llm 786,  server ttfab 1406 | I can see a red circle in the image.
+run 10: TTFAB 1893 ms | endpoint 256, stt 394, llm 807, server ttfab 1626 | I can see a large red circle in the center of the frame, with another partial red circle visible at the bottom right.
+
+TTFAB over 10 runs: median 1871 ms, p95 2496 ms, min 1554, max 2496
+visual-verbal accuracy: 10/10 (keyword check for "red")
+
+barge-in (live, from metrics.jsonl): {"kind": "barge_in", "total_ms": 97}

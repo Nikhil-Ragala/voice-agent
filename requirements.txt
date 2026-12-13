@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+onnxruntime
+numpy
+python-dotenv
+websockets>=14
+httpx
+pillow

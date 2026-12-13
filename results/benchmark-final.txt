@@ -1,0 +1,15 @@
+python bench.py --runs 10   (13 Dec 2026, final Nova version, Windows laptop, free-tier Groq and Deepgram)
+
+run 1: TTFAB 1750 ms | endpoint 256, stt 379, llm 777,  server ttfab 1564 | I see a big red circle floating in the middle of a plain white background, and there's another partial red circle peeking in from the bottom right corner.
+run 2: TTFAB 1951 ms | endpoint 256, stt 394, llm 957,  server ttfab 1733 | I see a bright red circle right in the middle of the frame. It looks pretty simple and bold against the white background.
+run 3: TTFAB 1996 ms | endpoint 256, stt 394, llm 1034, server ttfab 1794 | I see a red circle in the center of the frame. There are also partial red shapes in the bottom corners.
+run 4: TTFAB 1555 ms | endpoint 256, stt 312, llm 756,  server ttfab 1352 | I can see a large red circle in the center of the frame, and there are two other partial red shapes peeking in from the bottom corners.
+run 5: TTFAB 1905 ms | endpoint 256, stt 424, llm 971,  server ttfab 1747 | I see a red circle in the center of the frame. There's also a partial red shape in the bottom right corner.
+run 6: TTFAB 1880 ms | endpoint 256, stt 371, llm 981,  server ttfab 1691 | I see a bright red circle floating in the middle of a plain white background.
+run 7: TTFAB 1987 ms | endpoint 256, stt 405, llm 952,  server ttfab 1770 | I see a bright red circle right in the middle of the screen.
+run 8: TTFAB 2057 ms | endpoint 256, stt 374, llm 1072, server ttfab 1823 | I see a big red circle right in the middle of the frame. It's the only thing I can make out clearly.
+run 9: TTFAB 2036 ms | endpoint 256, stt 404, llm 1041, server ttfab 1818 | I see a bright red circle right in the center of the frame.
+run 10: TTFAB 1954 ms | endpoint 256, stt 389, llm 993, server ttfab 1721 | I see a bright red circle right in the middle of the frame. It looks like a simple graphic or sticker.
+
+TTFAB over 10 runs: median 1952 ms, p95 2057 ms, min 1555, max 2057
+visual-verbal accuracy: 10/10 (keyword check for "red"); 4/10 also described partial shapes that are not in the image (runs 1, 3, 4, 5)
