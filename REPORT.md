@@ -144,6 +144,9 @@ effect on demand.
   what is ahead, left and right, and mentions obstacles or readable text; a demonstration, not a safety aid).
 - **Agent's eye view:** the page shows the exact picture sent to the model, whether it was actually used,
   and a bar for each pipeline stage with its time in milliseconds.
+- **Interview coach details:** this mode waits 700 ms of silence (instead of 256 ms) before replying so long
+  answers are not cut into pieces, sends the picture at most every 20 s to save the rate limit, and keeps
+  its interviewer role even when the picture is withheld.
 - **Metrics log:** every turn and interruption is appended to `metrics.jsonl`.
 
 ## 5. Evaluation

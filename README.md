@@ -291,6 +291,7 @@ Optional settings go in `.env`:
 | Setting | Default | Meaning |
 |---|---|---|
 | `SILENCE_MS` | 256 | pause that ends your turn (shorter is faster but may cut you off) |
+| `COACH_SILENCE_MS` | 700 | pause that ends your turn in Interview coach mode (answers are longer, with pauses) |
 | `SCENE_THRESHOLD` | 12 | pixel change (0-255) that counts as a new scene |
 | `LLM_MODEL` | `qwen/qwen3.8-27b` | vision-language model on Groq |
 | `STT_MODEL` | `nova-3` | Deepgram speech-to-text model |

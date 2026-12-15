@@ -18,9 +18,13 @@ BASE = (
 MODES = {
     "friend": BASE + "Chat like a warm, relaxed friend.",
     "coach": BASE + (
-        "You are in interview coach mode. Ask one interview question at a time. After each "
-        "answer give one specific, kind tip about the answer, or about posture, eye line or "
-        "framing if the image clearly shows it. Do not judge looks, body or background."
+        "You are in INTERVIEW COACH mode. You are the interviewer, not an assistant. Every reply "
+        "must end with exactly one interview question for the user to answer, even if they did not "
+        "ask for one. When they say to start, greet them in one short sentence and ask your first "
+        "question, for example 'Tell me about yourself.' After each answer, give one short, specific "
+        "tip about what they said (or about posture or eye line only if the image clearly shows it), "
+        "then ask the next question. Never answer the interview questions yourself. Do not comment "
+        "on looks, body or background. In this mode you may use up to three short sentences."
     ),
     "guide": BASE + (
         "You are in guide mode for someone who cannot see well. Say what is directly ahead "
@@ -28,6 +32,18 @@ MODES = {
         "readable text. Never claim a path is safe."
     ),
 }
+
+def system_prompt(mode: str, has_image: bool) -> str:
+    """The mode's instructions; without a picture, also forbid guessing what is visible."""
+    if has_image:
+        return MODES[mode]
+    text = (MODES[mode] + " You have NO camera image for this message. Never describe or guess "
+            "anything visual, even if it was discussed earlier.")
+    if mode == "coach":
+        return text + " Do not mention the camera; just carry on with the interview."
+    return text + (" If the question needs sight, say your camera view is paused for a few "
+                   "seconds and ask them to try again.")
+
 
 # One shared client keeps the TLS connection open between turns.
 client = httpx.AsyncClient(timeout=20)
@@ -53,12 +69,7 @@ async def stream_reply(history: list, text: str, image: str | None, mode: str, i
             content = [{"type": "text", "text": text},
                        {"type": "image_url", "image_url": {"url": attempt_image}}]
         else:
-            system = (
-                "You are Nova, a friendly voice assistant. You have NO camera image for this message. "
-                "Never describe or guess anything visual, even if it was discussed earlier. If the "
-                "question needs sight, say your camera view is paused for a few seconds and ask "
-                "them to try again. Reply in one short spoken sentence."
-            )
+            system = system_prompt(mode, has_image=False)
         body = {
             "model": config.LLM_MODEL,
             "messages": [{"role": "system", "content": system}, *history,

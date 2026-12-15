@@ -26,6 +26,7 @@ class Session:
         self.history: list[dict] = []
         self.task: asyncio.Task | None = None
         self.mode = "friend"
+        self.last_image = 0.0
         self.carry = ""        # words from a turn cancelled before it was answered
         self.turn = 0
         self.barge_at = None
@@ -63,6 +64,7 @@ class Session:
                 if event == "pause":
                     await self.stt.request_finalize()
                     continue
+                log.info("vad: %s", event)
                 await self.send({"type": event, **info})
                 if event == "speech_end":
                     heard_end = time.perf_counter() - self.vad.silence_chunks * 0.032
@@ -79,7 +81,11 @@ class Session:
 
     async def client_message(self, msg: dict):
         if msg.get("type") == "mode" and msg.get("mode") in llm.MODES:
+            if msg["mode"] != self.mode:
+                self.history.clear()   # a new mode starts a fresh conversation
             self.mode = msg["mode"]
+            ms = config.COACH_SILENCE_MS if self.mode == "coach" else config.SILENCE_MS
+            self.vad.silence_chunks = -(-ms // 32)
         elif msg.get("type") == "interrupt":   # Stop button
             await self.interrupt()
             self.barge_at, self.carry = None, ""   # not a spoken barge-in
@@ -102,14 +108,19 @@ class Session:
 
         mark("endpoint_ms")
         tts_used = False
+        late = {"hit": False}
+        me = asyncio.current_task()
+        timer = asyncio.get_running_loop().call_later(20, lambda: (late.update(hit=True), me.cancel()))
         try:
+            merged = bool(self.carry)
             user = f"{self.carry} {await self.stt.finalize()}".strip()
             self.carry = ""
             mark("stt_ms")
+            log.info("turn %d heard: %s", turn, user)
             if all(w.strip(".,!?").lower() in FILLER for w in user.split()):
                 await self.send({"type": "idle"})
                 return
-            await self.send({"type": "user", "text": user})
+            await self.send({"type": "user", "text": user, "merged": merged})
             ws = await self.tts.open()
             flushes = {"sent": 0, "done": 0}
             llm_done = asyncio.Event()
@@ -117,6 +128,8 @@ class Session:
             async def play():
                 async for chunk in ws:
                     if isinstance(chunk, bytes):
+                        if "ttfab_ms" not in marks:
+                            log.info("turn %d: first audio", turn)
                         mark("ttfab_ms")
                         await self.send(chunk)
                     elif json.loads(chunk).get("type") == "Flushed":
@@ -135,6 +148,11 @@ class Session:
                         await ws.send(json.dumps({"type": "Flush"}))
 
                 image, info = self.frames.data_url(), {}
+                log.info("turn %d: asking the model", turn)
+                if image and self.mode == "coach" and time.monotonic() - self.last_image < 20:
+                    image = None
+                elif image:
+                    self.last_image = time.monotonic()
                 if image:
                     await self.send({"type": "view", "image": image})
                 async for token in llm.stream_reply(self.history, user, image, self.mode, info):
@@ -155,6 +173,8 @@ class Session:
                     tts_used = True
                     await speak(pending or " ", True)
                     await asyncio.wait_for(player, 15)
+                else:
+                    log.warning("turn %d: the model returned no text", turn)
             finally:
                 player.cancel()
                 await asyncio.gather(player, return_exceptions=True)
@@ -165,6 +185,11 @@ class Session:
             self.record({"kind": "turn", "turn": turn, **marks,
                          "frames_received": self.frames.received, "frames_kept": self.frames.kept})
         except asyncio.CancelledError:
+            if late["hit"]:
+                log.error("turn %d timed out after 20 s; reached: %s", turn, sorted(marks))
+                asyncio.create_task(self.tts.reset())
+                await self.send({"type": "error", "message": "That took too long. Please say it again."})
+                return
             if "ttfab_ms" in marks:
                 self.remember(user, said + " (interrupted)")
             else:
@@ -174,8 +199,10 @@ class Session:
             raise
         except Exception as err:
             log.error("reply failed: %s", err)
-            await self.send({"type": "error", "message": str(err)})
+            await self.send({"type": "error", "message": str(err) or "Something went wrong. Please say it again."})
             asyncio.create_task(self.tts.reset())
+        finally:
+            timer.cancel()
 
     def remember(self, user, said):
         self.history += [{"role": "user", "content": user}, {"role": "assistant", "content": said}]

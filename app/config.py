@@ -16,6 +16,7 @@ STT_MODEL = os.getenv("STT_MODEL", "nova-3")
 TTS_MODEL = os.getenv("TTS_MODEL", "aura-2-thalia-en")
 SILENCE_MS = int(os.getenv("SILENCE_MS", "256"))       # pause that ends an utterance
 SCENE_THRESHOLD = float(os.getenv("SCENE_THRESHOLD", "12"))  # 0-255 mean pixel change
+COACH_SILENCE_MS = int(os.getenv("COACH_SILENCE_MS", "700"))  # interview answers have pauses
 TTS_RATE = 24000
 HISTORY_TURNS = 6
 METRICS_FILE = ROOT / "metrics.jsonl"

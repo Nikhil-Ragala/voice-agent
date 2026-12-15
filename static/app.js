@@ -71,7 +71,12 @@ function onMessage(e) {
   else if (m.type === "speech_end") setState("thinking", "Thinking");
   else if (m.type === "idle") setState("listening", "Listening");
   else if (m.type === "stop") stopPlayback();
-  else if (m.type === "user") { muted = false; bubble("you", m.text); }
+  else if (m.type === "user") {
+    muted = false;
+    const last = $("chat").lastElementChild;
+    if (m.merged && last && last.classList.contains("you")) last.textContent = m.text;   // same answer, continued
+    else bubble("you", m.text);
+  }
   else if (m.type === "view") $("view").src = m.image;
   else if (m.type === "assistant") {
     setState("listening", "Listening");
